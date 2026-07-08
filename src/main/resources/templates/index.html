@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{app.title}">Baccarat</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <h1>🎰 <span th:text="#{app.title}">Baccarat</span></h1>
+            <div class="user-info">
+                <div class="lang-switch lang-switch-inline">
+                    <a th:href="@{/(lang='en')}" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{lang.en}">EN</a>
+                    <span>|</span>
+                    <a th:href="@{/(lang='zh')}" th:classappend="${#locale.language == 'zh'} ? 'active'" th:text="#{lang.zh}">中文</a>
+                </div>
+                <span class="username" th:text="${user.username}">Player</span>
+                <a th:href="@{/logout}" class="logout-link" th:text="#{nav.logout}">Logout</a>
+            </div>
+        </div>
+
+        <div class="balance-panel">
+            <div class="balance-item">
+                <span class="balance-label" th:text="#{balance.current}">Balance</span>
+                <span class="balance-value" th:text="'¥' + ${#numbers.formatDecimal(user.balance, 1, 1)}">¥1000.0</span>
+            </div>
+            <div class="balance-item" th:if="${lastBetAmount}">
+                <span class="balance-label" th:text="#{balance.bet}">Bet Amount</span>
+                <span class="balance-value bet-amount" th:text="'¥' + ${#numbers.formatDecimal(lastBetAmount, 1, 1)}">¥0.0</span>
+            </div>
+        </div>
+
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+
+        <div class="game-section">
+            <h2 th:text="#{bet.title}">Place Bet</h2>
+            <form id="betForm" method="post" action="/play"
+                  th:attr="data-selected=${selectedBet},data-select-error=#{alert.select.bet}">
+                <input type="hidden" id="betChoice" name="betChoice" value="">
+
+                <div class="bet-buttons">
+                    <button type="button" class="bet-btn player-btn" data-value="PLAYER">
+                        <span class="bet-btn-label" th:text="#{bet.player}">Player</span>
+                    </button>
+                    <button type="button" class="bet-btn banker-btn" data-value="BANKER">
+                        <span class="bet-btn-label" th:text="#{bet.banker}">Banker</span>
+                    </button>
+                    <button type="button" class="bet-btn tie-btn" data-value="TIE">
+                        <span class="bet-btn-label" th:text="#{bet.tie}">Tie</span>
+                    </button>
+                </div>
+
+                <div class="bet-amount-row">
+                    <label for="betAmount" th:text="#{bet.amount}">Bet Amount</label>
+                    <input type="number" id="betAmount" name="betAmount" min="1" step="1"
+                           th:max="${user.balance}" th:placeholder="#{bet.amount.placeholder}" required>
+                </div>
+
+                <button type="submit" class="btn-play" th:text="#{bet.submit}">Play</button>
+            </form>
+        </div>
+
+        <div th:if="${game}" class="game-section">
+            <h2 th:text="#{result.title}">Game Result</h2>
+            <div class="result-container" th:classappend="${resultType}">
+                <div class="result-cards">
+                    <div class="hand-panel player-hand">
+                        <h3 th:text="#{result.player}">Player</h3>
+                        <div class="card-row">
+                            <span th:each="card : ${#strings.arraySplit(game.playerCards, ', ')}"
+                                  class="playing-card"
+                                  th:classappend="${#strings.contains(card, '♥') or #strings.contains(card, '♦')} ? ' card-red' : ' card-black'"
+                                  th:text="${card}">A♠</span>
+                        </div>
+                        <p class="hand-score"><span th:text="#{result.score}">Score</span>: <strong th:text="${game.playerScore}">0</strong></p>
+                    </div>
+
+                    <div class="vs">VS</div>
+
+                    <div class="hand-panel banker-hand">
+                        <h3 th:text="#{result.banker}">Banker</h3>
+                        <div class="card-row">
+                            <span th:each="card : ${#strings.arraySplit(game.bankerCards, ', ')}"
+                                  class="playing-card"
+                                  th:classappend="${#strings.contains(card, '♥') or #strings.contains(card, '♦')} ? ' card-red' : ' card-black'"
+                                  th:text="${card}">K♣</span>
+                        </div>
+                        <p class="hand-score"><span th:text="#{result.score}">Score</span>: <strong th:text="${game.bankerScore}">0</strong></p>
+                    </div>
+                </div>
+
+                <div class="result-info">
+                    <p class="result-winner" th:text="#{'game.result.' + ${game.result}}">Player Wins</p>
+                    <p th:if="${resultType == 'win'}" class="result-amount win-amount">
+                        <span th:text="#{result.round.win}">Round Result:</span>
+                        <strong th:text="'+¥' + ${#numbers.formatDecimal(game.winAmount, 1, 1)}">+¥80.0</strong>
+                    </p>
+                    <p th:if="${resultType == 'lose'}" class="result-amount lose-amount">
+                        <span th:text="#{result.you.lost}">You lost</span>
+                        <strong th:text="'¥' + ${#numbers.formatDecimal(game.betAmount, 1, 1)}">¥80.0</strong>
+                    </p>
+                    <p th:if="${resultType == 'tie'}" class="result-amount tie-amount">
+                        <span th:text="#{result.round.tie}">Round Result:</span>
+                        <strong>¥0.0</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-section">
+            <h2 th:text="#{history.title}">Recent Games</h2>
+            <table class="game-history">
+                <thead>
+                    <tr>
+                        <th th:text="#{history.bet}">Bet On</th>
+                        <th th:text="#{history.amount}">Amount</th>
+                        <th th:text="#{history.result}">Result</th>
+                        <th th:text="#{history.pnl}">Win/Loss</th>
+                        <th th:text="#{history.time}">Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="g : ${recentGames}"
+                        th:classappend="${g.winAmount > 0} ? 'win-row' : (${g.winAmount < 0} ? 'lose-row' : 'tie-row')">
+                        <td th:text="#{'game.bet.' + ${g.betChoice}}">Player</td>
+                        <td th:text="'¥' + ${#numbers.formatDecimal(g.betAmount, 1, 1)}">¥80.0</td>
+                        <td th:text="#{'game.result.' + ${g.result}}">Player Wins</td>
+                        <td th:if="${g.winAmount > 0}" class="amount-win"
+                            th:text="'+¥' + ${#numbers.formatDecimal(g.winAmount, 1, 1)}">+¥80.0</td>
+                        <td th:if="${g.winAmount < 0}" class="amount-lose"
+                            th:text="'-¥' + ${#numbers.formatDecimal(g.betAmount, 1, 1)}">-¥80.0</td>
+                        <td th:if="${g.winAmount == 0}" class="amount-tie">¥0.0</td>
+                        <td th:text="${#temporals.format(g.createdAt, 'yyyy-MM-dd HH:mm:ss')}">2026-01-01</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentGames)}">
+                        <td colspan="5" class="empty-row" th:text="#{history.empty}">No games yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script th:src="@{/js/game.js}"></script>
+</body>
+</html>

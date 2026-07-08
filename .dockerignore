@@ -1,0 +1,12 @@
+target/
+.git/
+.gitignore
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.env
+**/application-local.properties
+src/main/resources/application-local.properties
+HELP.md

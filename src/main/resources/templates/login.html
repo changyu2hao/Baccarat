@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{login.title} + ' - ' + #{app.title}">Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="lang-switch">
+            <a th:href="@{/login(lang='en')}" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{lang.en}">EN</a>
+            <span>|</span>
+            <a th:href="@{/login(lang='zh')}" th:classappend="${#locale.language == 'zh'} ? 'active'" th:text="#{lang.zh}">中文</a>
+        </div>
+
+        <h1>🎰 <span th:text="#{app.title}">Baccarat</span></h1>
+        <p class="auth-subtitle" th:text="#{login.subtitle(${initialBalance})}">Sign in to play</p>
+
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+
+        <form method="post" action="/login" class="auth-form">
+            <div class="form-group">
+                <label for="username" th:text="#{login.username}">Username</label>
+                <input type="text" id="username" name="username" th:placeholder="#{login.username.placeholder}" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password" th:text="#{login.password}">Password</label>
+                <input type="password" id="password" name="password" th:placeholder="#{login.password.placeholder}" required>
+            </div>
+            <button type="submit" class="btn-primary" th:text="#{login.submit}">Sign In</button>
+        </form>
+
+        <p class="auth-link">
+            <span th:text="#{login.no.account}">Don't have an account?</span>
+            <a th:href="@{/register}" th:text="#{register.title}">Register</a>
+        </p>
+    </div>
+</body>
+</html>
