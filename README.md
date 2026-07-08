@@ -1,6 +1,6 @@
 ﻿# 🎰 Baccarat
 
-A web-based Baccarat game built with **Spring Boot**, featuring user authentication, full standard Baccarat card rules, balance management, game history, and one-click deployment to Railway.
+A web-based Baccarat game built with **Spring Boot**, featuring user authentication, full standard Baccarat card rules, balance management, game history, and it is deployed to Railway. Link to play: baccarat-production-e141.up.railway.app
 
 ---
 
